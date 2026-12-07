@@ -4744,9 +4744,36 @@ document.addEventListener(
   },
   true,
 );
+let osColorScheme =
+  sessionData.initialOsColorScheme === "light" || sessionData.initialOsColorScheme === "dark"
+    ? sessionData.initialOsColorScheme
+    : null;
+
+function broadcastOsColorScheme() {
+  if (osColorScheme) {
+    postToFrame({ type: "lavish:osColorScheme", scheme: osColorScheme });
+  }
+}
+
+async function pollOsColorScheme() {
+  try {
+    const res = await fetch("/api/os-appearance", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const next = data && (data.scheme === "light" || data.scheme === "dark") ? data.scheme : null;
+    if (next && next !== osColorScheme) {
+      osColorScheme = next;
+      broadcastOsColorScheme();
+    }
+  } catch {
+    // Ignore transient network errors while polling OS appearance.
+  }
+}
+
 frame.addEventListener("load", () => {
   if (artifactSpokeToken !== artifactLoadToken) armArtifactAvailabilityProbe(artifactLoadToken);
   postToFrame({ type: "lavish:setAnnotationMode", enabled: annotation && !ended });
+  broadcastOsColorScheme();
   // Replay the pre-reload scroll position so hot reloads don't jump the artifact to the top.
   postToFrame({ type: "lavish:restoreScroll", x: lastScroll.x, y: lastScroll.y });
   if (lastReviewState) postToFrame({ type: "lavish:restoreReviewState", state: lastReviewState });
@@ -4828,6 +4855,16 @@ events.set("agent-presence", (data) => setAgentPresence(data.mode === "external-
 events.set("layout-warnings", (data) => setLayoutWarnings(data.warnings || []));
 events.set("ended", () => markSessionEnded());
 connectLiveEvents();
+
+window.addEventListener("focus", () => {
+  void pollOsColorScheme();
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) void pollOsColorScheme();
+});
+setInterval(() => {
+  if (!document.hidden) void pollOsColorScheme();
+}, 5000);
 
 applySheetState();
 applyPanelCollapsed();
