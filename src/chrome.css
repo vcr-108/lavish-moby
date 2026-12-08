@@ -129,6 +129,8 @@ body {
 }
 body.lavish {
   color-scheme: dark;
+}
+body.lavish-moby {
   box-shadow: inset 0 0 0 3px var(--moby-border);
 }
 :focus-visible {
@@ -142,12 +144,15 @@ body.lavish {
   gap: 14px;
   padding: 0 var(--bar-pad);
   background: var(--bg-bar);
+  border-bottom: var(--hairline-subtle);
+  box-sizing: border-box;
+}
+body.lavish-moby .bar {
   border-top: 3px solid var(--moby-border);
   border-left: 3px solid var(--moby-border);
   border-right: 3px solid var(--moby-border);
   border-bottom: 1px solid var(--moby-border-soft);
   box-shadow: inset 0 -1px 0 var(--moby-border-mint);
-  box-sizing: border-box;
 }
 .brand {
   display: flex;
@@ -1116,21 +1121,26 @@ body.lavish {
   min-height: 0;
   background: #fff;
   overflow: hidden;
+}
+body.lavish-moby .frame {
   border-left: 3px solid var(--moby-border);
   border-bottom: 3px solid var(--moby-border);
 }
 .panel {
   width: var(--panel-w);
-  border-left: 1px solid var(--moby-border-soft);
-  border-right: 3px solid var(--moby-border);
-  border-bottom: 3px solid var(--moby-border);
+  border-left: var(--hairline-subtle);
   background: var(--bg-panel);
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
 }
-body.panel-collapsed .frame {
+body.lavish-moby .panel {
+  border-left: 1px solid var(--moby-border-soft);
+  border-right: 3px solid var(--moby-border);
+  border-bottom: 3px solid var(--moby-border);
+}
+body.lavish-moby.panel-collapsed .frame {
   border-right: 3px solid var(--moby-border);
 }
 /* A collapsed panel gives its whole column back to the artifact. Scoped to the exact complement of
@@ -1737,9 +1747,11 @@ iframe {
   height: 100%;
   border: 0;
   background: white;
-  color-scheme: light dark;
   opacity: 1;
   transition: opacity var(--dur-fast) var(--ease);
+}
+body.lavish-moby iframe {
+  color-scheme: light dark;
 }
 body.layout-gate-active iframe#artifact {
   opacity: 0;

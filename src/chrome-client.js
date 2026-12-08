@@ -4744,18 +4744,21 @@ document.addEventListener(
   },
   true,
 );
+const osAppearanceEnabled = sessionData.profile !== "kunchen";
 let osColorScheme =
-  sessionData.initialOsColorScheme === "light" || sessionData.initialOsColorScheme === "dark"
+  osAppearanceEnabled &&
+  (sessionData.initialOsColorScheme === "light" || sessionData.initialOsColorScheme === "dark")
     ? sessionData.initialOsColorScheme
     : null;
 
 function broadcastOsColorScheme() {
-  if (osColorScheme) {
+  if (osAppearanceEnabled && osColorScheme) {
     postToFrame({ type: "lavish:osColorScheme", scheme: osColorScheme });
   }
 }
 
 async function pollOsColorScheme() {
+  if (!osAppearanceEnabled) return;
   try {
     const res = await fetch("/api/os-appearance", { cache: "no-store" });
     if (!res.ok) return;
@@ -4856,15 +4859,17 @@ events.set("layout-warnings", (data) => setLayoutWarnings(data.warnings || []));
 events.set("ended", () => markSessionEnded());
 connectLiveEvents();
 
-window.addEventListener("focus", () => {
-  void pollOsColorScheme();
-});
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) void pollOsColorScheme();
-});
-setInterval(() => {
-  if (!document.hidden) void pollOsColorScheme();
-}, 5000);
+if (osAppearanceEnabled) {
+  window.addEventListener("focus", () => {
+    void pollOsColorScheme();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) void pollOsColorScheme();
+  });
+  setInterval(() => {
+    if (!document.hidden) void pollOsColorScheme();
+  }, 5000);
+}
 
 applySheetState();
 applyPanelCollapsed();
